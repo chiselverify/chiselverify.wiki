@@ -43,4 +43,4 @@ BIN AlwaysBoth3 COVERING: CROSS(Range 3 to 3, Range 3 to 3) HAS 1 HIT(S) = 100,0
 =========================================
 ```
   
-> Next topic: [TimedCross](https://github.com/chiselverify/chiselverify/wiki/TimedCross) or [return home](https://github.com/chiselverify/chiselverify/wiki).
+> This was the last page on Functional Coverage. [Return home](https://github.com/chiselverify/chiselverify/wiki).
