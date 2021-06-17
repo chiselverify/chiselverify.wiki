@@ -9,6 +9,83 @@ Code Coverage is one of the most important tools used by verification engineers.
 ### Statement Coverage
 Statement Coverage is generally handled by the simulator and work has been done, in the scope of this project, in order to add statement coverage to the [Treadle](https://github.com/chipsalliance/treadle) FIRRTL execution engine. This work can be found [here](https://github.com/chipsalliance/treadle/pull/263).  
   
-### Functional Coverage  
-Functional Coverage works by defining a in-test version of your design's _specification_. This is representation of what you are trying to achieve is called a _[Verification Plan](http://testbench.in/TS_24_VERIFICATION_PLAN.html)_. 
+### Functional Coverage  
+Functional Coverage works by defining a in-test version of your design's _specification_. This representation of what you are trying to achieve is called a [Verification Plan](http://testbench.in/TS_24_VERIFICATION_PLAN.html). A Verification Plan is defined using a `CoverageReporter` that is linked to the Device Under Test (DUT).
+```scala
+val cr = new CoverageReporter(dut)
+```   
+The `CoverageReporter` can then be used to register a set of `Cover` constructs, which are grouped together in `CoverGroups`. This is done using the `CoverageReporter`'s `register` method. Each call to said method generates a new `CoverGroup`.  
+```scala
+def register(points: Cover*): CoverGroup
+```  
+Once the different `CoverGroups` have been registered, they must be sampled throughout the test suite by calling the `sample()` method a the right time. This should be done whenever a set of input `poke`s should cause covered output ports to change values.   
   
+Once the test suite is done and that we are ready to see our coverage report, we can generate it using the `report` method. This will return a `CoverageReport` which contains a set of `binHits`. These define how many times each bin in has been hit. 
+```scala
+def binNHits(groupId: BigInt, pointName: String, binName: String): BigInt
+```
+These results can then be used to update constraints used in Constrained Random Verification. If you simply wish to see a readable coverage report all you need to do is call the `printReport()` method.  
+
+#### Cover Constructs  
+There are multiple ways to define a cover construct. All of these share a similar API and inherit from the `Cover` abstract class.  
+```scala
+abstract class Cover(val pointName: String, val ports: Seq[Data])
+```  
+Here is a list of the different `Cover` constructs that we offer:  
+- [`CoverPoint`]()
+- [`CoverCondition`]()  
+- [`CrossPoint`]()
+- [`TimedCross`]()
+
+#### Example 
+Let's show a simple example showing how to write a verification plan using our functional coverage tool.  
+Given the following DUT:  
+```scala
+class TimedToyDUT(size: Int) extends Module {
+        val io = IO(new Bundle {
+            val a = Input(UInt(size.W))
+            val b = Input(UInt(size.W))
+            val c = Input(UInt(size.W))
+            val outA = Output(UInt(size.W))
+            val count = Output(UInt(size.W))
+            val outB = Output(UInt(size.W))
+            val outC = Output(UInt(size.W))
+        })
+        val regA = Counter(5)
+
+        regA.inc()
+
+        io.outA := io.a
+        io.count := regA.value
+        io.outB := io.b
+        io.outC := io.c
+    }
+```
+We can test it with:
+```scala
+val cr = new CoverageReporter(dut)
+cr.register(
+    //Declare CoverPoints with conditional bins
+    CoverPoint("accu", dut.io.outA)(
+        Bins("lo10even", 0 until 10, Condition("onlyEven", { case Seq(x) => x % 2 == 0 })),
+        Bins("First100odd", 0 until 100, Condition("onlyOdd",{ case Seq(x) => x % 2 != 0 }))),
+    //Declare CoverPoints without conditional bins
+    CoverPoint("test", dut.io.outB)(
+        Bins("testLo10", 0 until 10)),
+    //Declare CoverConditions
+    CoverCondition("aAndB",dut.io.outA, dut.io.outB)(
+        Condition("aeqb", { case Seq(a, b) => a == b }),
+        Condition("asuptobAtLeast100", { case Seq(a, b) => a > b }, Some(100))),
+    //Declare cross points
+    CrossPoint("accuAndTest", dut.io.outA, dut.io.outB)(
+        CrossBin("both1", 1 to 1, 1 to 1)),
+    //Declare timed cross points
+    TimedCross("timedAB", dut.io.outA, dut.io.count)(Exactly(3))(
+        CrossBin("ExactlyBoth3", 3 to 3, 3 to 3)),
+    TimedCross("EventuallyTimedAB", dut.io.outB, dut.io.count)(Eventually(3))(
+        CrossBin("EventuallyBoth1", 1 to 1, 1 to 1)),
+    TimedCross("AlwaysTimedAB", dut.io.outC, dut.io.outA)(Always(3))(
+        CrossBin("AlwaysBoth3", 3 to 3, 3 to 3))
+)
+
+```
