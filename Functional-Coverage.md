@@ -41,24 +41,24 @@ Let's show a simple example showing how to write a verification plan using our f
 Given the following DUT:  
 ```scala
 class TimedToyDUT(size: Int) extends Module {
-        val io = IO(new Bundle {
-            val a = Input(UInt(size.W))
-            val b = Input(UInt(size.W))
-            val c = Input(UInt(size.W))
-            val outA = Output(UInt(size.W))
-            val count = Output(UInt(size.W))
-            val outB = Output(UInt(size.W))
-            val outC = Output(UInt(size.W))
-        })
-        val regA = Counter(5)
+    val io = IO(new Bundle {
+        val a = Input(UInt(size.W))
+        val b = Input(UInt(size.W))
+        val c = Input(UInt(size.W))
+        val outA = Output(UInt(size.W))
+        val count = Output(UInt(size.W))
+        val outB = Output(UInt(size.W))
+        val outC = Output(UInt(size.W))
+    })
+    val regA = Counter(5)
 
-        regA.inc()
+    regA.inc()
 
-        io.outA := io.a
-        io.count := regA.value
-        io.outB := io.b
-        io.outC := io.c
-    }
+    io.outA := io.a
+    io.count := regA.value
+    io.outB := io.b
+    io.outC := io.c
+}
 ```
 We can test it with:
 ```scala
