@@ -138,4 +138,4 @@ BIN AlwaysBoth3 COVERING: CROSS(Range 3 to 3, Range 3 to 3) HAS 1 HIT(S) = 100,0
 =========================================
 ```  
   
-> Return [Home](https://github.com/chiselverify/chiselverify/wiki)
+> Next topic: [CoverPoint](https://github.com/chiselverify/chiselverify/wiki/CoverPoint) or [return home](https://github.com/chiselverify/chiselverify/wiki).
