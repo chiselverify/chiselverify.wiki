@@ -8,4 +8,4 @@ There are three main sections:
 - Transaction-level modeling with Bus Functional Models    
   
 ## Annexe  
-ChiselVerify also offers `TimedAssert` and `TimedExpect` functionalities that aren't explicitly linked to what we consider as verification, but can still be very useful when testing. A quick tutorial for those functionalities can be found [here]().
+ChiselVerify also offers `TimedAssert` and `TimedExpect` functionalities that aren't explicitly linked to what we consider as verification, but can still be very useful when testing. A quick tutorial for those functionalities can be found [here](https://github.com/chiselverify/chiselverify/wiki/Timed-Assertions).
