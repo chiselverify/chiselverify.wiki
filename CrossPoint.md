@@ -38,4 +38,6 @@ The coverage report will then look like:
 CROSS_POINT accuAndTest
 BIN both1 COVERING: CROSS(Range 1 to 9 by 2, Range 1 to 1) HAS 1 HIT(S) = 20,00%
 =========================================
-```
+```  
+  
+> Next topic: [TimedCross](https://github.com/chiselverify/chiselverify/wiki/TimedCross) or [return home](https://github.com/chiselverify/chiselverify/wiki).
