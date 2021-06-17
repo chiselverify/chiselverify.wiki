@@ -44,7 +44,17 @@ Here is an example of how to define a `CoverPoint`:
 ```scala  
 CoverPoint("accu", dut.io.outA)(
     Bins("testLo10", 0 until 10),
-    Bins("even", Condition("onlyEven", { case Seq(x) => x % 2 == 0 })),
+    Bins("even", Condition("onlyEven", 0 until 10, { case Seq(x) => x % 2 == 0 })),
     Bins("First100odd", 0 until 100, Condition("onlyOdd", { case Seq(x) => x % 2 != 0 }))
 )
+```  
+The report would then look like:  
 ```
+=========================================
+COVER_POINT PORT NAME: accu
+BIN lo10even COVERING Range 0 until 10 WITH CONDITION onlyEven HAS 0 HIT(S) = 0,00%
+BIN First100odd COVERING Range 0 until 100 WITH CONDITION onlyOdd HAS 1 HIT(S) = 1,00%
+=========================================
+```  
+  
+> Next topic: [CoverCondition](https://github.com/chiselverify/chiselverify/wiki/CoverCondition)
