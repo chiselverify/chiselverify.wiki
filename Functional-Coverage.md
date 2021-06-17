@@ -36,8 +36,8 @@ Here is a list of the different `Cover` constructs that we offer:
 - [`CoverCondition`]()  
 - [`CrossPoint`]()
 - [`TimedCross`]()
-
-#### Example 
+  
+## Example 
 Let's show a simple example showing how to write a verification plan using our functional coverage tool.  
 Given the following DUT:  
 ```scala
@@ -88,4 +88,53 @@ cr.register(
         CrossBin("AlwaysBoth3", 3 to 3, 3 to 3))
 )
 
+//Dummy test just to get a report
+def test(): Unit = {
+    dut.io.a.poke(3.U)
+    dut.io.b.poke(1.U)
+    dut.io.c.poke(3.U)
+    cr.step(3)
+    dut.io.c.poke(0.U)
+    cr.sample()
+    cr.step()
+    dut.io.c.expect(0.U)
+}
+
+test()
+
+//Generate report in a usable form
+val report = cr.report
+
+//Simply print out the report
+cr.printReport()
+
+```
+The coverage report we obtain is:  
+```
+============ COVERAGE REPORT ============
+============== GROUP ID: 1 ==============
+COVER_POINT PORT NAME: accu
+BIN lo10even COVERING Range 0 until 10 WITH CONDITION onlyEven HAS 0 HIT(S) = 0,00%
+BIN First100odd COVERING Range 0 until 100 WITH CONDITION onlyOdd HAS 1 HIT(S) = 1,00%
+=========================================
+COVER_POINT PORT NAME: test
+BIN testLo10 COVERING Range 0 until 10 HAS 1 HIT(S) = 10,00%
+=========================================
+COVER_CONDITION NAME: aAndB
+CONDITION aeqb HAS 0 HITS
+CONDITION asuptobAtLeast100 HAS 5 HITS EXPECTED 100 = 5.0%
+=========================================
+CROSS_POINT accuAndTest
+BIN both1 COVERING: CROSS(Range 1 to 1, Range 1 to 1) HAS 0 HIT(S) = 0,00%
+=========================================
+CROSS_POINT timedAB WITH AN EXACT DELAY OF 3 CYCLES
+BIN ExactlyBoth3 COVERING: CROSS(Range 3 to 3, Range 3 to 3) HAS 1 HIT(S) = 100,00%
+=========================================
+CROSS_POINT EventuallyTimedAB WITH AN EVENTUAL DELAY OF 3 CYCLES
+BIN EventuallyBoth1 COVERING: CROSS(Range 1 to 1, Range 1 to 1) HAS 1 HIT(S) = 100,00%
+=========================================
+CROSS_POINT AlwaysTimedAB WITH AN ALWAYS DELAY OF 3 CYCLES
+BIN AlwaysBoth3 COVERING: CROSS(Range 3 to 3, Range 3 to 3) HAS 1 HIT(S) = 100,00%
+=========================================
+=========================================
 ```
