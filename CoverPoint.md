@@ -57,4 +57,4 @@ BIN First100odd COVERING Range 0 until 100 WITH CONDITION onlyOdd HAS 1 HIT(S) =
 =========================================
 ```  
   
-> Next topic: [CoverCondition](https://github.com/chiselverify/chiselverify/wiki/CoverCondition)
+> Next topic: [CoverCondition](https://github.com/chiselverify/chiselverify/wiki/CoverCondition) or [return home](https://github.com/chiselverify/chiselverify/wiki).
