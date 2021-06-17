@@ -31,10 +31,10 @@ There are multiple ways to define a cover construct. All of these share a simila
 abstract class Cover(val pointName: String, val ports: Seq[Data])
 ```  
 Here is a list of the different `Cover` constructs that we offer:  
-- [`CoverPoint`]()
-- [`CoverCondition`]()  
-- [`CrossPoint`]()
-- [`TimedCross`]()
+- [`CoverPoint`](https://github.com/chiselverify/chiselverify/wiki/CoverPoint)
+- [`CoverCondition`](https://github.com/chiselverify/chiselverify/wiki/CoverCondition)  
+- [`CrossPoint`](https://github.com/chiselverify/chiselverify/wiki/CrossPoint)
+- [`TimedCross`](https://github.com/chiselverify/chiselverify/wiki/TimedCross)
   
 ## Example 
 Let's show a simple example showing how to write a verification plan using our functional coverage tool.  
