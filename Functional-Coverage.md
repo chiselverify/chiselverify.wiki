@@ -1,4 +1,3 @@
-# Coverage Tutorials  
 Here you will find tutorials that will help you use the Functional Coverage tools offered in chiselverify.  
   
 ## Overview   
