@@ -30,7 +30,7 @@ TimedCross("AlwaysTimedAB", dut.io.outC, dut.io.outA)(Always(3))(
     CrossBin("AlwaysBoth3", 3 to 3, 3 to 3))
 ```  
 The report could then, for example, look like:  
-```scala
+```
 =========================================
 CROSS_POINT timedAB WITH AN EXACT DELAY OF 3 CYCLES
 BIN ExactlyBoth3 COVERING: CROSS(Range 3 to 3, Range 3 to 3) HAS 1 HIT(S) = 100,00%
