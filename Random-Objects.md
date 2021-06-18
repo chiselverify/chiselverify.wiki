@@ -26,9 +26,11 @@ Random Objects contain the user-defined CSPs, these are written using a combinat
   
 Once all of that is defined, the random object must then be instantiated and used as follows:  
 ```scala  
-class frame extends RandObj(new Model(seed)) { /* [...] Constraints [...] */ }  
-  
-//Use it  
+class Frame extends RandObj(new Model(seed)) { /* [...] Constraints [...] */ }  
+
+val frame = new Frame  
+
+//Use it
 //Check that the constraints are solvable
 assert(frame.randomize)  
   
