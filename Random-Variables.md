@@ -1,4 +1,4 @@
-# WIP
+# WIP  
 A random field can be added to a `RandObj` by declaring a Rand variable.
 ```scala
   val len: Rand = new Rand(0, 10)
