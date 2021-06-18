@@ -21,4 +21,6 @@ Once the random variables are defined, one must associate [Constraints](https://
 ```scala  
 len.value()
 noRepeat.value()
-```
+```  
+  
+>Next topic [Constraints](https://github.com/chiselverify/chiselverify/wiki/Constraints) or [return home](https://github.com/chiselverify/chiselverify/wiki)
