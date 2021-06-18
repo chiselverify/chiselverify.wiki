@@ -22,7 +22,7 @@ class Frame extends RandObj(new Model)
 A model corresponds to a database in which all the random variables and constraints declared inside the `RandObj` are stored.
 A model can be initialized with a seed, e.g. `new Model(42)`, which allows the user to create reproducible tests.  
   
-Random Objects contain the user-defined CSPs, these are written using a combination of [`Rand` fields]() and [Constraints]().  
+Random Objects contain the user-defined CSPs, these are written using a combination of [`Rand` fields](https://github.com/chiselverify/chiselverify/wiki/Random-Variables) and [Constraints](https://github.com/chiselverify/chiselverify/wiki/Constraints).  
   
 Once all of that is defined, the random object must then be instantiated and used as follows:  
 ```scala  
@@ -37,4 +37,4 @@ frame.randvar1.value()
 frame.randvar2.value()
 ```
   
->Next topic: [random variables]() or [return home]()
+>Next topic: [random variables](https://github.com/chiselverify/chiselverify/wiki/Random-Variables) or [return home](https://github.com/chiselverify/chiselverify/wiki)
