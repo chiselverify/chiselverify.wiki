@@ -67,7 +67,8 @@ val constraint1: crv.Constraint = IfCon(len #= 1) {
 ```  
 Here the constraint will only be applied if a given condition is met. This condition must be defined using constraint operators.  
   
-### Custom distributions  
+### Custom distributions  
+
 Custom distributions can also be defined using the `dist` operator. This associates weights to each given range of values. The weights represent how likely it is that a value within said range will be generated:  
 ```scala
 val randVal: Rand = new Rand("customDist", 0, 0xFFFF)  
