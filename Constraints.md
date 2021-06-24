@@ -67,4 +67,16 @@ val constraint1: crv.Constraint = IfCon(len #= 1) {
 ```  
 Here the constraint will only be applied if a given condition is met. This condition must be defined using constraint operators.  
   
+### Custom distributions  
+Custom distributions can also be defined using the `dist` operator. This associates weights to each given range of values. The weights represent how likely it is that a value within said range will be generated:  
+```scala
+val randVal: Rand = new Rand("customDist", 0, 0xFFFF)  
+val distConst = randVal dist (
+    0 to 0xF := 1,
+    0xF to 0xFF := 2,
+    0xFF to 0xFFF := 4,
+    0xFFF to 0xFFFF := 8 //Here it is more likely to generate higher values
+```  
+The distribution we created makes it exponentially more likely to generate high values.  
+  
 >This is the last page on CRV. [Return Home](https://github.com/chiselverify/chiselverify/wiki)
