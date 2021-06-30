@@ -16,7 +16,7 @@ case class Eventually(delay: Int)
 case class Always(delay: Int)
 case class Exactly(delay: Int)
 ```     
->Note that the `Never` delay is only supported for Timed Assertions and doesn't work in the scope of Timed Cross Coverage.  
+>Note that the `Never` delay is only supported for [Timed Assertions](https://github.com/chiselverify/chiselverify/wiki/Timed-Assertions) and doesn't work in the scope of Timed Cross Coverage.  
 
 ## Example  
 Here is an example of how to define a `TimedCross`:  
