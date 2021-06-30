@@ -6,18 +6,17 @@ case class TimedCross(name: String, port1: Data, port2: Data)(delay: DelayType)(
 >> This could be interesting to look into for future work on Timed Coverage.  
   
 A delay is defined using a `DelayType`. There are 3 different types of delays:  
-- `Never`: Considers a hit if `port2` never has a range hit in the given number of cycles after `port1` has one.
 - `Eventually`: Considers a hit if `port2` has a range hit at any point in the given number of cycles after `port1` has one.
 - `Always`: Considers a hit if `port2` has a range hit every cycle in the given number of cycles after `port1` has one.
 - `Exactly`: Considers a hit if `port2` has a range hit exactly a given number of cycles after `port1` has one.  
   
 Concretely, this can be used in Scala with:  
 ```scala
-case class Never(delay: Int)
 case class Eventually(delay: Int)
 case class Always(delay: Int)
 case class Exactly(delay: Int)
-```   
+```     
+>Note that the `Never` delay is only supported for Timed Assertions and doesn't work in the scope of Timed Cross Coverage.  
 
 ## Example  
 Here is an example of how to define a `TimedCross`:  
