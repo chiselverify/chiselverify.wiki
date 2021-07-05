@@ -77,6 +77,7 @@ val distConst = randVal dist (
     0xF to 0xFF := 2,
     0xFF to 0xFFF := 4,
     0xFFF to 0xFFFF := 8 //Here it is more likely to generate higher values
+)
 ```  
 The distribution we created makes it exponentially more likely to generate high values.  
   
