@@ -66,4 +66,4 @@ class VivadoAXIMemoryTester extends FlatSpec with ChiselScalatestTester {
 ```
 When creating new BFMs, make sure to follow the channel dependencies provided in the specification. If the BFM does not restrict itself to those, it cannot be expected to correctly test a DUT. ChiselTest's multithreading features can help to provide the required channel independence. For AXI4, please refer to [this](https://developer.arm.com/documentation/ihi0022/e/).  
   
->This was the only page on Bus Functional Models. [Return home](https://github.com/chiselverify/chiselverify/wiki)
+>This was the only page on Bus Functional Models. [Return home](https://github.com/chiselverify/chiselverify/wiki).
