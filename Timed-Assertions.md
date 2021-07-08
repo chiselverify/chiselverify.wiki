@@ -56,6 +56,11 @@ always(2, "aEqb expected timing is wrong") { dut.io.aEqb expected 1.U }
 never(2, "aEqb expected timing is wrong") { dut.io.aEqb expected 1.U }
 ```  
 The `expected` method is what differentiates the use of `AssertTimed` from `ExpectTimed`. We highly recommend using this syntax over the direct `apply` method call, since it removes any risk of using illegal predicates or forgetting to `join()` the thread.  
+
+>Note that for this new syntax to work, the user needs to define an implicit dut somewhere in his test suite:  
+>```scala
+>implicit val _dut : T = dut
+>```
   
 ## Timed Operations  
 `Timed Assertions` can also be used with `TimedOperations` rather than simply a predicate. This allows to check assertions by comparing two ports at different cycles using the currently existing timing delays.   
