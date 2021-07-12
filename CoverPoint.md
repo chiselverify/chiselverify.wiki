@@ -24,6 +24,7 @@ Bins(val name: String, val range: Range, val condition: List[BigInt] => Boolean)
 
 //Without a range (condition defines range)
 Bins(val name: String, val condition: List[BigInt] => Boolean)
+```
 
 For example, we can use the condition to only consider even numbers sampled in a `CoverPoint` or only consider even numbers, between 2 and 20, sampled in a `CoverPoint`.  
 ```scala  
