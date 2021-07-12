@@ -20,40 +20,34 @@ Bins(val name: String, val range: Range)
 Another way to define a bin is using an arbitrary condition. This can either be used to define a range of values or to filter out an existing range of values. We can thus define a conditional bin in two ways: with or without a range.
 ```scala
 //With a range (condition filters range)
-Bins(val name: String, val range: Range, val condition: Condition)  
+Bins(val name: String, val range: Range, val condition: List[BigInt] => Boolean)  
 
 //Without a range (condition defines range)
-Bins(val name: String, val condition: Condition)
-```  
-A `Condition` is simply defined as:
-- A function that takes in a set of port values and returns a `Boolean`.  
-- A name, associated to the function, that will be used in the report.  
-```scala
-case class Condition(name: String, cond: Seq[BigInt] => Boolean)
-```  
+Bins(val name: String, val condition: List[BigInt] => Boolean)
+
 For example, we can use the condition to only consider even numbers sampled in a `CoverPoint` or only consider even numbers, between 2 and 20, sampled in a `CoverPoint`.  
 ```scala  
 //Only Even numbers
-Bins("EvenNumb", Condition("onlyEven", { case Seq(x) => x % 2 == 0 }))
+Bins("EvenNumb", { case Seq(x) => x % 2 == 0 })
 
 //Only Even numbers in a range from 2 to 20
-Bins("EvenBetween2And20", 2 to 20, Condition("onlyEven", { case Seq(x) => x % 2 == 0 }))
+Bins("EvenBetween2And20", 2 to 20, { case Seq(x) => x % 2 == 0 })
 ```  
 ## Example  
 Here is an example of how to define a `CoverPoint`:  
 ```scala  
 CoverPoint("accu", dut.io.outA)(
     Bins("testLo10", 0 until 10),
-    Bins("even", Condition("onlyEven", 0 until 10, { case Seq(x) => x % 2 == 0 })),
-    Bins("First100odd", 0 until 100, Condition("onlyOdd", { case Seq(x) => x % 2 != 0 }))
+    Bins("even", { case Seq(x) => x % 2 == 0 }),
+    Bins("First100odd", 0 until 100, { case Seq(x) => x % 2 != 0 })
 )
 ```  
 The report would then look like:  
 ```
 =========================================
 COVER_POINT PORT NAME: accu
-BIN lo10even COVERING Range 0 until 10 WITH CONDITION onlyEven HAS 0 HIT(S) = 0,00%
-BIN First100odd COVERING Range 0 until 100 WITH CONDITION onlyOdd HAS 1 HIT(S) = 1,00%
+BIN lo10even COVERING Range 0 until 10 HAS 0 HIT(S) = 0,00%
+BIN First100odd COVERING Range 0 until 100 HAS 1 HIT(S) = 1,00%
 =========================================
 ```  
   
