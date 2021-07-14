@@ -28,14 +28,38 @@ These results can then be used to update constraints used in Constrained Random 
 #### Cover Constructs  
 There are multiple ways to define a cover construct. All of these share a similar API and inherit from the `Cover` abstract class.  
 ```scala
-abstract class Cover(val pointName: String, val ports: Seq[Data])
+abstract class CoverConst(val pointName: String, val ports: Seq[Data])
 ```  
-Here is a list of the different `Cover` constructs that we offer:  
+Here is a list of the different `Cover` constructs that we offer. The different pages can be explored if the reader wants to know more about the different internal representations used for the cover points: 
 - [`CoverPoint`](https://github.com/chiselverify/chiselverify/wiki/CoverPoint)
 - [`CoverCondition`](https://github.com/chiselverify/chiselverify/wiki/CoverCondition)  
 - [`CrossPoint`](https://github.com/chiselverify/chiselverify/wiki/CrossPoint)
 - [`TimedCross`](https://github.com/chiselverify/chiselverify/wiki/TimedCross)
+    
+## Declaring a Verification Plan  
+A Verification Plan is declared by creating `Cover` constructs and registering them in the `CoverageReporter`. Creating a `Cover` construct can be done using the following function:  
+```scala
+cover(name: String, ports: Data*)(bins: Bin*)
+```
+This will generate a `CoverPoint` or a `CrossPoint`, depending on the number of ports that are used. This is the simplest form of a `Cover` construct.    
+```scala
+cover(name: String, ports: Data*)(delay: DelayType)(bins: Bin*)
+```
+Adding a [delay](https://github.com/chiselverify/chiselverify/wiki/TimedCross) will generate a `TimedCross`, which can be used to compare two different ports sampled at different cycles.    
+```scala
+cover(name: String, ports: Data*)(conditions: Condition*)
+```
+Using a `Condition` instead of a `Bin` will generate a `CoverCondition`, which can be used to compare multiples ports using a user defined predicate.
   
+On top of this, the `bin` and `cross` functions can be used to generate `Bin`, `Condition` and `CrossBin`.  
+```scala
+//Generates a Bin or a Condition depending on if a Range is used
+bin(name: String, range: Range, condition: Seq[BigInt] => Boolean, expectedHits: BigInt) 
+
+//Generates a CrossBin
+cross(name: String, ranges: Seq[Range], expectedHits: BigInt = 0)
+```  
+
 ## Example 
 Let's show a simple example showing how to write a verification plan using our functional coverage tool.  
 Given the following DUT:  
@@ -65,26 +89,26 @@ We can test it with:
 val cr = new CoverageReporter(dut)
 cr.register(
     //Declare CoverPoints with conditional bins
-    CoverPoint("accu", dut.io.outA)(
-        Bins("lo10even", 0 until 10, Condition("onlyEven", { case Seq(x) => x % 2 == 0 })),
-        Bins("First100odd", 0 until 100, Condition("onlyOdd",{ case Seq(x) => x % 2 != 0 }))),
+    cover("accu", dut.io.outA)(
+        bin("lo10even", 0 until 10, (x: Seq[BigInt]) => x.head % 2 == 0),
+        bin("First100odd", 0 until 100, (x: Seq[BigInt]) => x.head % 2 != 0)),
     //Declare CoverPoints without conditional bins
-    CoverPoint("test", dut.io.outB)(
-        Bins("testLo10", 0 until 10)),
+    cover("test", dut.io.outB)(
+        bin("testLo10", 0 until 10)),
     //Declare CoverConditions
-    CoverCondition("aAndB",dut.io.outA, dut.io.outB)(
-        Condition("aeqb", { case Seq(a, b) => a == b }),
-        Condition("asuptobAtLeast100", { case Seq(a, b) => a > b }, Some(100))),
+    cover("aAndB",dut.io.outA, dut.io.outB)(
+        bin("aeqb", condition = (x: Seq[BigInt]) => x.head == x(1)),
+        bin("asuptobAtLeast100", condition = (x: Seq[BigInt]) => x.head > x(1), expectedHits = 100)),
     //Declare cross points
-    CrossPoint("accuAndTest", dut.io.outA, dut.io.outB)(
-        CrossBin("both1", 1 to 1, 1 to 1)),
+    cover("accuAndTest", dut.io.outA, dut.io.outB)(
+        cross("both1", Seq(1 to 9 by 2, 1 to 1))),
     //Declare timed cross points
-    TimedCross("timedAB", dut.io.outA, dut.io.count)(Exactly(3))(
-        CrossBin("ExactlyBoth3", 3 to 3, 3 to 3)),
-    TimedCross("EventuallyTimedAB", dut.io.outB, dut.io.count)(Eventually(3))(
-        CrossBin("EventuallyBoth1", 1 to 1, 1 to 1)),
-    TimedCross("AlwaysTimedAB", dut.io.outC, dut.io.outA)(Always(3))(
-        CrossBin("AlwaysBoth3", 3 to 3, 3 to 3))
+    cover("timedAB", dut.io.outA, dut.io.count)(Exactly(3))(
+        cross("ExactlyBoth3", Seq(3 to 3, 3 to 3))),
+    cover("EventuallyTimedAB", dut.io.outB, dut.io.count)(Eventually(3))(
+        cross("EventuallyBoth1", Seq(1 to 1, 1 to 1))),
+    cover("AlwaysTimedAB", dut.io.outC, dut.io.outA)(Always(3))(
+        cross("AlwaysBoth3", Seq(3 to 3, 3 to 3)))
 )
 
 //Dummy test just to get a report
