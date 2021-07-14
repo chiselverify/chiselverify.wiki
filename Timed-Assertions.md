@@ -62,36 +62,4 @@ The `expected` method is what differentiates the use of `AssertTimed` from `Expe
 >implicit val _dut : T = dut
 >```
   
-## Timed Operations  
-`Timed Assertions` can also be used with `TimedOperations` rather than simply a predicate. This allows to check assertions by comparing two ports at different cycles using the currently existing timing delays.   
-  
-These constructs have the following signature:  
-```scala
-abstract class TimedOperations(operand1: Data, operand2: Data) {  
-    def compute(val1: BigInt, val2: BigInt): Boolean) // The comparison function between both sampled values
-}
-```
-The list of currently existing timed operations are the following:  
-- `Equals`: Checks if the first operand sampled at cycle 0 is __equal to__ a second operand sampled after a delay.  
-- `Gt`: Checks if the first operand sampled at cycle 0 is __greater than__ a second operand sampled after a delay.  
-- `Lt`: Checks if the first operand sampled at cycle 0 is __less than__ a second operand sampled after a delay.  
-- `GtEq`: Checks if the first operand sampled at cycle 0 is __greater than or equal to__ a second operand sampled after a delay.  
-- `LtEq`: Checks if the first operand sampled at cycle 0 is __less than or equal to__ a second operand sampled after a delay.    
-  
->It is important to note that these can only be used with the `AssertTimed` object, since `ExpectTimed` already functions as a sort of delayed `Equals` operator.  
-
-These operators also have associated symbolic operators:  
-- `Equals`: `?==`.  
-- `Gt`: `?>`.  
-- `Lt`: `?<`.  
-- `GtEq`: `?>=`.  
-- `LtEq`: `?<=`.    
-  
-### Example use case  
-Here is a toy example of how to use the assertion:  
-```scala
-always(9, "a isn't always less than or equal to one") { dut.io.outB ?<= dut.io.outA }
-always(9, "a isn't always greater than or equal to one") { dut.io.outB ?>= dut.io.outA }
-``` 
-  
 > This was the only page on Timed Assertions. [Return home](https://github.com/chiselverify/chiselverify/wiki).
