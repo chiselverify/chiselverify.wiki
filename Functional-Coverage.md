@@ -13,7 +13,7 @@ Functional Coverage works by defining a in-test version of your design's _specif
 There are two main ways to get functional coverage with ChiselVerify and each one has its own pros and cons.  
 - ___[Explicit Verification Plan](https://github.com/chiselverify/chiselverify/wiki/Functional-Coverage#explicit-functional-coverage)___: The first way is similar to how it is done in SystemVerilog. Here it is up to the user to define his own Verification plan BEFORE testing. Using this, the user will only have access to coverage as defined in their verification plan.  
   
-- ___Implicit Verification Plan a.k.a Queryable Coverage___: The second way to get functional coverage with ChiselVerify is to use `QueryableCoverage`. This means that the user simply says that he wants to sample a DUT and then the tool can be queried AFTER testing. Using this, the user has access to all of the ports in the DUT, however this comes at a slight performance cost when sampling, since all ports are constantly sampled.  
+- ___[Implicit Verification Plan a.k.a Queryable Coverage](https://github.com/chiselverify/chiselverify/wiki/Functional-Coverage#implicit-functional-coverage)___: The second way to get functional coverage with ChiselVerify is to use `QueryableCoverage`. This means that the user simply says that he wants to sample a DUT and then the tool can be queried AFTER testing. Using this, the user has access to all of the ports in the DUT, however this comes at a slight performance cost when sampling, since all ports are constantly sampled.  
   
 ## Explicit Functional Coverage
 
