@@ -9,7 +9,15 @@ Code Coverage is one of the most important tools used by verification engineers.
 Statement Coverage is generally handled by the simulator and work has been done, in the scope of this project, in order to add statement coverage to the [Treadle](https://github.com/chipsalliance/treadle) FIRRTL execution engine. This work can be found [here](https://github.com/chipsalliance/treadle/pull/263).  
   
 ### Functional Coverage  
-Functional Coverage works by defining a in-test version of your design's _specification_. This representation of what you are trying to achieve is called a [Verification Plan](http://testbench.in/TS_24_VERIFICATION_PLAN.html). A Verification Plan is defined using a `CoverageReporter` that is linked to the Device Under Test (DUT).
+Functional Coverage works by defining a in-test version of your design's _specification_. This representation of what you are trying to achieve is called a [Verification Plan](http://testbench.in/TS_24_VERIFICATION_PLAN.html).  
+There are two main ways to get functional coverage with ChiselVerify and each one has its own pros and cons.  
+- ___[Explicit Verification Plan](https://github.com/chiselverify/chiselverify/wiki/Functional-Coverage#explicit-functional-coverage)___: The first way is similar to how it is done in SystemVerilog. Here it is up to the user to define his own Verification plan BEFORE testing. Using this, the user will only have access to coverage as defined in their verification plan.  
+  
+- ___Implicit Verification Plan a.k.a Queryable Coverage___: The second way to get functional coverage with ChiselVerify is to use `QueryableCoverage`. This means that the user simply says that he wants to sample a DUT and then the tool can be queried AFTER testing. Using this, the user has access to all of the ports in the DUT, however this comes at a slight performance cost when sampling, since all ports are constantly sampled.  
+  
+## Explicit Functional Coverage
+
+An explicit Verification Plan is defined using a `CoverageReporter` that is linked to the Device Under Test (DUT).
 ```scala
 val cr = new CoverageReporter(dut)
 ```   
@@ -36,7 +44,7 @@ Here is a list of the different `Cover` constructs that we offer. The different 
 - [`CrossPoint`](https://github.com/chiselverify/chiselverify/wiki/CrossPoint)
 - [`TimedCross`](https://github.com/chiselverify/chiselverify/wiki/TimedCross)
     
-## Declaring a Verification Plan  
+### Declaring a Verification Plan  
 A Verification Plan is declared by creating `Cover` constructs and registering them in the `CoverageReporter`. Creating a `Cover` construct can be done using the following function:  
 ```scala
 cover(name: String, ports: Data*)(bins: Bin*)
@@ -60,7 +68,7 @@ bin(name: String, range: Range, condition: Seq[BigInt] => Boolean, expectedHits:
 cross(name: String, ranges: Seq[Range], expectedHits: BigInt = 0)
 ```  
 
-## Example 
+### Example 
 Let's show a simple example showing how to write a verification plan using our functional coverage tool.  
 Given the following DUT:  
 ```scala
@@ -162,4 +170,86 @@ BIN AlwaysBoth3 COVERING: CROSS(Range 3 to 3, Range 3 to 3) HAS 1 HIT(S) = 100,0
 =========================================
 ```  
   
+## Implicit Functional Coverage  
+An implicit verification plan is much easier to define than an explicit one and is done simply in one line:  
+```scala  
+val coverage = new QueryableCoverage(dut)
+```  
+After that, just as in the explicit version, the coverage tool must sample the DUT throughout the test suite. This is done simply by:  
+```scala
+coverage.sample()
+```      
+>Note that every call to `sample()` inserts a new value in the coverage database for every port in the DUT. Some longer test times might occur if the DUT contains many ports and is sampled often.  
+
+### Querying the Coverage Tool  
+The main difference between the two methods is that this tool must be queried after the fact in order to obtain specific coverage data. This is done using the following method:  
+```scala
+coverage.get(port: Data, expected: Option[Int] = None, range: Option[Range] = None) : CoverageResult
+```    
+Here the port argument is the port that we want to get coverage from and expected is the expected number of hits for our port. The latter will be used to compute the final coverage %. Finally, we can also query for coverage info over a specific range, this allows the user to not have to rely on default bins for coverage.
+
+This method will return a `CoverageResult` which has the following signature:  
+```scala
+case class CoverageResult(name: String, valueCycles: List[(BigInt, BigInt)], hits: BigInt, coverage: Double) {
+    val report : String
+    def print(): Unit = println(report)
+}
+```  
+Here, `name` is the name of the port, `valueCycles` is the list of `(value, cycle)` pairs that ended in a hit, `hits` is the number of distinct hits and `coverage` is the coverage % based on the expected number of hits.    
+  
+### Example  
+Given the following example DUT:  
+```scala
+class BasicToyDUT(size: Int) extends Module {
+    val io = IO(new Bundle {
+        val a = Input(UInt(size.W))
+        val b = Input(UInt(size.W))
+        val outA = Output(UInt(size.W))
+        val outB = Output(UInt(size.W))
+        val outAB = Output(UInt((size + 1).W))
+    })
+
+    io.outA := io.a
+    io.outB := io.b
+    io.outAB := io.a + io.b
+}
+```  
+We can gather coverage as follows:  
+```scala
+val coverage = new QueryableCoverage(dut)
+
+def testOne(): Unit = {
+    for (fun <- 0 until 50) {
+        dut.io.a.poke(toUInt(fun))
+        dut.io.b.poke(toUInt(fun % 4))
+        coverage.sample()
+    }
+}
+
+testOne()
+
+coverage.get(dut.io.outA, 50).print()
+coverage.get(dut.io.outB).print()
+coverage.get(dut.io.outAB).print()
+coverage.get(dut.io.outA, range = 0 to 4).print()
+
+//One can also print everything at once  
+coverage.printAll()
+```  
+This results in the following:  
+```
+Port io_outA has 50 hits = 100.0% coverage.
+Port io_outB has 4 hits.
+Port io_outAB has 26 hits.
+Port io_outA for Range 0 to 4 has 5 hits = 100.0% coverage.  
+
+==================== COVERAGE REPORT ====================
+Port io_outAB has 26 hits.
+Port io_outB has 4 hits.
+Port io_outA has 50 hits.
+Port io_b has 4 hits.
+Port io_a has 50 hits.
+=========================================================
+```  
+Here only the first one outputs a coverage %, since all of the other percentages are negligible (ex: 4 hits over 2^32 possible values is rounded down to 0%).  
 > Next topic: [CoverPoint](https://github.com/chiselverify/chiselverify/wiki/CoverPoint) or [return home](https://github.com/chiselverify/chiselverify/wiki).
