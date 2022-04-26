@@ -111,4 +111,6 @@ The following additional constructs are supported inside of a pattern:
 - `select`: selects uniformly one of the given instructions
 - `ofCategory`: selects one instruction of a given category
 - `fill`: inserts a sequence of a given length with random instructions
-- `fillWithCategory`: inserts a sequence of a given length with instructions of some category
+- `fillWithCategory`: inserts a sequence of a given length with instructions of some category  
+  
+>This is the only page on Assembly Test Program Generation. [Return home](https://github.com/chiselverify/chiselverify/wiki).
