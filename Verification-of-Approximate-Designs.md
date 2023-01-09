@@ -1,9 +1,7 @@
 Here you will find an introduction to verification of approximate hardware designs.
 
 ## Overview
-Approximate hardware designs trade off computational errors for savings in power, area, or latency. They are useful in applications that produce acceptable outputs despite tolerating constrained numerical inexactness, machine learning being the textbook example. Yet, different applications have different degrees of tolerance that the underlying hardware, naturally, cannot exceed.
-
-Our library provides a simple tool for performing verification of such designs by abstracting away sampling and error metric computations behind a simple API.
+Approximate hardware designs trade off computational errors for savings in power, area, or latency. They are useful in applications that produce acceptable outputs despite tolerating constrained numerical inexactness, machine learning being the textbook example. Yet, different applications have different degrees of tolerance that the underlying hardware, naturally, cannot exceed. ChiselVerify provides a simple tool for performing verification of such designs by abstracting away sampling and error metric computations behind a simple API.
 
 ## Error Metrics
 We provide a selection of popular error metrics (highlighted in table 1 [here](https://dl.acm.org/doi/10.1145/3572772)) that we categorize with two pairs of traits such that similar metrics have a common set of methods. Per default, all metrics take `BigInt` inputs and return `Double` outputs. If the existing metrics suffice for your needs, you do not need to know the details of these internals. For ease of use in declaring constraints, all metrics have a `maxVal: Option[Double]` field that, if non-`None`, can be used for verification.
@@ -20,7 +18,8 @@ Should you want to extend the library with a new metric, you should be aware of 
 - `Relative` metrics (e.g., relative error distance `RED`), contrarily, return normalized or otherwise relative results
 
 Next, we distinguish by the style of input they take, described by the `Metric` trait's children classes:
-- `Instantaneous` metrics (e.g., error distance `ED`) take a single pair of samples (i.e., approximate and exact values)
+- `Instantaneous` metrics (e.g., error distance `ED`) take a single pair of samples (i.e., approximate and exact values). They must define at least
+  * ``
 - `HistoryBased` metrics (e.g., mean error distance `MED`) take two sequences of samples or a sequence of pairs of samples
 
 Inheriting classes must extend either `Instantaneous` or `HistoryBased` and mixin either `Absolute` or `Relative`. Continuing our error distance example, the metric's header is the following:
@@ -28,8 +27,30 @@ Inheriting classes must extend either `Instantaneous` or `HistoryBased` and mixi
 case class ED(maxVal: Option[Double] = None) extends Instantaneous(maxVal) with Absolute
 ```
 
-## Trackers and Constraints
+## Port Watchers (Trackers and Constraints)
+Port watchers manage sampling of a single port of the approximate DUT and computing related error metrics. They are distinguished by how their reference is implemented:
+- `Plain` watchers take only one port of the approximate DUT as arguments and must be supplied with an expected value when sampled with `sample(expected: BigInt): Unit`
+- `Port` watchers take two ports as arguments - one from the approximate DUT and one from an exact reference DUT - but can be sampled without supplying an expected value when sampled with `sample(): Unit`
 
+`Plain` watchers are meant to be used with software-based golden models, while `Port` watchers necessitate the definition of a combined DUT that integrates both the approximate design and its exact counterpart as ChiselTest can verify only one design at a time.
+
+Both types are available in two implementations: `Tracker`s and `Constraint`s. `Constraint`s extend upon the tracking functionality of `Tracker`s by also supporting verifying that their contained error metrics are satisfied.
+
+None of these details are presented to the user, but rather made available through the `track` and `constrain` objects whose `apply` methods facilitate creation of `Tracker`s and `Constraint`s.
+
+## Error Reporter
+At the heart of the library you'll find the `ErrorReporter` that is responsible for managing your watchers. It has a very simple interface with three methods:
+- `report(): String` that returns a report in string form summarizing the findings of the included watchers
+- `sample(): Unit` that you call manually to sample all watchers
+- `verify(): Boolean` that checks whether all contained constraints are satisfied, per default returning `true` in case no constraints are passed
+
+Note that `Tracker`s return different reports than `Constraint`s. Both, however, distinguish between `Instantaneous` and `HistoryBased` metrics. This means:
+- `Tracker` reports include
+  * mean and maximum of `Instantaneous` metrics, or
+  * the value of `HistoryBased` metrics
+- `Constraint` reports include whether the constraint is satisfied
+  * or the first violating value of `Instantaneous` metrics, or
+  * or the violating value of `HistoryBased` metrics
 
 ## Example
 To use our library, you simple instantiate an `ErrorReporter` object in your test and provide it with any number of port `Tracker`s or `Constraint`s using the provided `track` and `constrain` objects:
