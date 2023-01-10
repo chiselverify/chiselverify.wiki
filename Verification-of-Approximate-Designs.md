@@ -36,7 +36,15 @@ Port watchers manage sampling of a single port of the approximate DUT and comput
 
 Both types are available in two implementations: `Tracker`s and `Constraint`s. `Constraint`s extend upon the tracking functionality of `Tracker`s by also supporting verifying that their contained error metrics are satisfied.
 
-None of these details are presented to the user, but rather made available through the `track` and `constrain` objects whose `apply` methods facilitate creation of `Tracker`s and `Constraint`s.
+None of these details are presented to the user, but rather made available through the `track` and `constrain` objects whose `apply` methods facilitate creation of `Tracker`s and `Constraint`s. For example, assuming you have declared a _combined DUT_ with approximate and exact outputs suffixed by `_a` and `_e`, respectively, you will create a tracker with an error distance metric as follows:
+```scala
+track(dut.io.out_a, dut.io.out_e, ED(3)) // PortTracker(dut.io.out_a, dut.io.out_e, ED(Some(3)))
+```
+
+Beware that trackers ignore error metrics' maximum values. Assuming instead you have a _standalone DUT_ with a software-based golden model, and should you wish to constrain the approximate output rather than track it, you will do as follows:
+```scala
+constrain(dut.io.out_a, ED(3)) // PlainConstraint(dut.io.out_a, ED(Some(3)))
+```
 
 ## Error Reporter
 At the heart of the library you'll find the `ErrorReporter` that is responsible for managing your watchers. It has a very simple interface with three methods:
@@ -53,11 +61,21 @@ Note that `Tracker`s return different reports than `Constraint`s. Both, however,
   * or the violating value of `HistoryBased` metrics
 
 ## Example
-To use our library, you simple instantiate an `ErrorReporter` object in your test and provide it with any number of port `Tracker`s or `Constraint`s using the provided `track` and `constrain` objects:
+To use our library, you simple instantiate an `ErrorReporter` object in your test and provide it with any number of port `Tracker`s or `Constraint`s using the provided `track` and `constrain` objects. As an example, let's verify a lower-part OR adder (LOA) that approximates the traditional carry-ripple adder by substituting some of its least significant full adders by simple OR gates, avoiding costly carry propagation. We first define this adder as follows:
 ```scala
-val er = new ErrorReporter(
-  track(...),
-  constrain(...),
-  ...
-)
+class LOA(width: Int, approxWidth: Int) extends Module {
+  val io   = IO(new Bundle {
+    val a    = Input(UInt(width.W))
+    val b    = Input(UInt(width.W))
+    val cin  = Input(Bool())
+    val s    = Output(UInt(width.W))
+    val cout = Output(Bool())
+  })
+  val ors  = Wire(UInt(approxWidth.W))
+  val sum  = Wire(UInt((width-approxWidth+1).W))
+  ors     := io.a(approxWidth-1, 0) | io.b(approxWidth-1, 0)
+  sum     := io.a(width-1, approxWidth) +& io.b(width-1, approxWidth)
+  io.s    := sum(width-approxWidth-1, 0) ## ors
+  io.cout := sum(width-approxWidth)
+}
 ```
